@@ -5,7 +5,7 @@ one `struct`; methods are called through function pointers:
 `vector->push_back(vector, 10)`.
 
 ```
-practical/
+home-task-8/
 ├── include/vector.h   # struct Vector + declarations (extern "C" for gtest)
 ├── src/vector.c       # implementation
 ├── demo/demo.c        # example usage (main)
