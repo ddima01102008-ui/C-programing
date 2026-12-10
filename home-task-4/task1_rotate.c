@@ -105,12 +105,12 @@ int main(void)
 }
 
 /*
- * Complexity analysis
- * -------------------
- * Time:  O(N^2). The transpose visits about N^2/2 elements (those above the
- *        main diagonal), and reversing the rows makes N^2/2 swaps
- *        (N rows x N/2 swaps each). Together that is O(N^2).
- * Space: O(1). The rotation is done in place: besides the matrix itself only
- *        a few scalar variables are used (loop indices and one temporary
- *        variable for the swap).
+ * Аналіз складності
+ * -----------------
+ * Час:     O(N^2). Транспонування обходить приблизно N^2/2 елементів (ті, що
+ *          над головною діагоналлю), а розворот рядків робить N^2/2 обмінів
+ *          (N рядків по N/2 обмінів). Разом це O(N^2).
+ * Пам'ять: O(1). Поворот виконується на місці: крім самої матриці
+ *          використовуються лише кілька змінних (індекси циклів і одна
+ *          тимчасова змінна для обміну).
  */

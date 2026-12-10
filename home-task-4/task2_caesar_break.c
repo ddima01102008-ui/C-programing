@@ -113,15 +113,15 @@ int main(void)
 }
 
 /*
- * Complexity analysis
- * -------------------
- * Time:  O(n), where n is the length of the input string.
- *        - counting letter frequencies: one pass, O(n);
- *        - trying 26 keys, each compared over 26 letters: 26 x 26 steps,
- *          a constant, O(1);
- *        - decryption: one pass, O(n).
- * Space: O(1) extra memory. Only fixed-size arrays of 26 elements (the
- *        counts and the frequency table) and a few scalars are used.
- *        The fixed input buffer holds the input and is not part of the
- *        algorithm.
+ * Аналіз складності
+ * -----------------
+ * Час:     O(n), де n - довжина введеного рядка.
+ *          - підрахунок частот літер: один прохід, O(n);
+ *          - перебір 26 ключів, кожен порівнюється за 26 літерами: 26 x 26
+ *            кроків, це константа, O(1);
+ *          - розшифрування: один прохід, O(n).
+ * Пам'ять: O(1) додаткової пам'яті. Використовуються лише масиви фіксованого
+ *          розміру на 26 елементів (лічильники і таблиця частот) та кілька
+ *          змінних. Буфер фіксованого розміру зберігає введення і не є
+ *          частиною алгоритму.
  */

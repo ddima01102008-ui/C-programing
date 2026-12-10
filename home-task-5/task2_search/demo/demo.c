@@ -1,13 +1,15 @@
 /*
- * Time complexity (n = number of elements, here ARRAY_SIZE = 10):
- *   bubble_sort()        O(n^2) worst and average case: up to n-1 passes,
- *                        each comparing up to n-1 pairs.
- *                        O(n) best case: on sorted input the first pass
- *                        makes no swaps and the early-exit flag stops it.
- *   binary_search_loop() O(log n): every step halves the search range.
- *   Finding a value      O(n^2) + O(log n) = O(n^2): the sort dominates.
+ * Часова складність (n - кількість елементів, тут ARRAY_SIZE = 10):
+ *   bubble_sort()        O(n^2) у найгіршому і середньому випадку: до n-1
+ *                        проходів, кожен порівнює до n-1 пар.
+ *                        O(n) у найкращому випадку: на відсортованому масиві
+ *                        перший прохід не робить обмінів і прапорець
+ *                        дострокового виходу зупиняє сортування.
+ *   binary_search_loop() O(log n): кожен крок зменшує діапазон пошуку вдвічі.
+ *   Пошук значення       O(n^2) + O(log n) = O(n^2): переважає сортування.
  *
- * Extra space: O(1). Both functions work in place with a few variables.
+ * Додаткова пам'ять: O(1). Обидві функції працюють на місці з кількома
+ * змінними.
  */
 #include <errno.h>
 #include <limits.h>

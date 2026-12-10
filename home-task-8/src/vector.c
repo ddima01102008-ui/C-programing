@@ -47,20 +47,21 @@ static void shrink_if_sparse(Vector *v)
 }
 
 /*
- * Time complexity (n = number of elements):
+ * Часова складність (n - кількість елементів):
  *
- * push_back: O(1) amortized, O(n) worst case.
- *   If there is free capacity, one element is written: O(1).
- *   If the vector is full, a buffer twice as large is allocated and all n
- *   elements are copied: O(n). Because the capacity doubles, copies happen at
- *   sizes 1, 2, 4, ..., n, and 1 + 2 + 4 + ... + n < 2n. Spread over n pushes
- *   that is fewer than 2 copies per push, so O(1) per push on average.
+ * push_back: O(1) амортизовано, O(n) у найгіршому випадку.
+ *   Якщо є вільна місткість, записується один елемент: O(1).
+ *   Якщо вектор заповнений, виділяється буфер удвічі більший і всі n
+ *   елементів копіюються: O(n). Оскільки місткість подвоюється, копіювання
+ *   відбувається при розмірах 1, 2, 4, ..., n, і 1 + 2 + 4 + ... + n < 2n.
+ *   Розподілене на n додавань, це менше ніж 2 копіювання на одне додавання,
+ *   тобто в середньому O(1).
  *
- * pop_back: O(1) amortized, O(n) worst case.
- *   Usually it only decrements size: O(1). When the vector becomes a quarter
- *   full it shrinks to half and realloc may copy the remaining n elements:
- *   O(n). After a shrink the vector is half full, so at least n more
- *   operations are needed before the next resize.
+ * pop_back: O(1) амортизовано, O(n) у найгіршому випадку.
+ *   Зазвичай лише зменшує size: O(1). Коли вектор заповнений на чверть, він
+ *   зменшується вдвічі і realloc може скопіювати решту n елементів: O(n).
+ *   Після зменшення вектор заповнений наполовину, тож до наступної зміни
+ *   розміру потрібно щонайменше n операцій.
  */
 
 static void vec_push_back(Vector *v, int value)
