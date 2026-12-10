@@ -24,10 +24,8 @@ void print_matrix(int matrix[ROWS][COLS])
 }
 
 /*
- * Складність (M = ROWS, N = COLS, тут 10 x 10):
- *   час O(M*N): прохід 1 читає кожен елемент один раз, прохід 2 записує
- *   кожен елемент один раз.
- *   додаткова пам'ять O(M+N): два масиви-позначки rows[M] і cols[N].
+ * Час: O(M*N) - два проходи по матриці.
+ * Пам'ять: O(M+N) - масиви-позначки rows і cols.
  */
 void zero_rows_cols(int matrix[ROWS][COLS])
 {
