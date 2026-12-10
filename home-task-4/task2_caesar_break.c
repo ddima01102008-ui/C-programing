@@ -102,13 +102,6 @@ int main(void)
     printf("Encryption key: %d\n", key);
     printf("Decrypted text: %s\n", text);
 
-    printf("\nComplexity analysis:\n");
-    printf("  Time:  O(n), n = length of the text. Counting letters is O(n),\n");
-    printf("         trying 26 keys x 26 letters is a constant O(1),\n");
-    printf("         decryption is O(n).\n");
-    printf("  Space: O(1) extra memory - only fixed arrays of 26 elements\n");
-    printf("         (the fixed input buffer is not part of the algorithm).\n");
-
     return 0;
 }
 

@@ -95,12 +95,6 @@ int main(void)
     printf("\n2D Array elements after rotation (90° clockwise):\n");
     print_matrix(arr);
 
-    printf("\nComplexity analysis:\n");
-    printf("  Time:  O(N^2) - the transpose visits ~N^2/2 elements and the row\n");
-    printf("         reversal makes N^2/2 swaps.\n");
-    printf("  Space: O(1)   - the rotation is done in place; only one temporary\n");
-    printf("         variable is used for the swap.\n");
-
     return 0;
 }
 
