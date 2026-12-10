@@ -63,7 +63,12 @@ typedef struct Vector {
    Returns NULL for negative n, too large n or allocation failure. */
 Vector *create_vector(int n);
 
-/* Creates a vector by reading elements from a text file (format in README.md).
+/* Creates a vector by reading elements from a text file.
+   File format (written by dump_vector_to_file):
+       VECTOR
+       capacity <N>
+       size <M>
+       <e0> <e1> ... <eM-1>
    Restores the saved capacity exactly. Returns NULL on any error. */
 Vector *create_vector_from_file(const char *filename);
 

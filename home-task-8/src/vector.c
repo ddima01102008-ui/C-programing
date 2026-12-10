@@ -58,6 +58,26 @@ static void shrink_if_sparse(Vector *v)
 
 /* ---------- Task 1 methods ---------- */
 
+/*
+ * Time complexity (n = number of elements):
+ *
+ * push_back: O(1) amortized, O(n) worst case.
+ *   If there is free capacity, one element is written: O(1).
+ *   If the vector is full, a buffer twice as large is allocated and all n
+ *   elements are copied: O(n). Because the capacity doubles, copies happen at
+ *   sizes 1, 2, 4, ..., n, and 1 + 2 + 4 + ... + n < 2n. Spread over n pushes
+ *   that is fewer than 2 copies per push, so O(1) per push on average.
+ *
+ * pop_back: O(1) amortized, O(n) worst case.
+ *   Usually it only decrements size: O(1). When the vector becomes a quarter
+ *   full it shrinks to half and realloc may copy the remaining n elements:
+ *   O(n). After a shrink the vector is half full, so at least n more
+ *   operations are needed before the next resize.
+ *
+ * Shrinking at 1/4 and not at 1/2 avoids thrashing: with 1/2, alternating
+ * push and pop at the boundary would resize (O(n)) on every call.
+ */
+
 static void vec_push_back(Vector *v, int value)
 {
     if (v == NULL || ensure_room(v) != 0) {
