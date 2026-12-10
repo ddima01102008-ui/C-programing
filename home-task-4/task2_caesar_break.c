@@ -1,22 +1,3 @@
-/*
- * Home Task 4, Task 2: break a Caesar cipher by frequency analysis.
- *
- * Encryption (as in Home Task 3): every letter is shifted FORWARD by key
- * positions in the alphabet. Here letters A-Z and a-z keep their case and
- * all other characters stay unchanged. Decryption shifts back by key.
- *
- * Why frequency counting works: in English text the letters are far from
- * uniform. 'e' makes up about 13% of letters, 't' about 9%, 'a' about 8%,
- * while the average is only 100/26 ~ 4%. A Caesar shift moves this whole
- * frequency profile by key positions, so the key is the shift that best
- * lines the observed profile up with the standard English one.
- *
- * Instead of only matching "most frequent letter = e" we compare the whole
- * profile with the chi-squared statistic for every one of the 26 keys and
- * take the smallest. This is more reliable, also on short strings.
- *
- * Build: gcc -std=c11 -Wall -Wextra -o task2_caesar_break task2_caesar_break.c
- */
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -24,17 +5,15 @@
 #define BUF_SIZE 4096
 #define ALPHABET 26
 
-/* Standard English letter frequencies in percent, index 0 = 'a'. */
 static const double ENGLISH_FREQ[ALPHABET] = {
-    8.2,  /* a */ 1.5,  /* b */ 2.8,  /* c */ 4.3,  /* d */ 12.7, /* e */
-    2.2,  /* f */ 2.0,  /* g */ 6.1,  /* h */ 7.0,  /* i */ 0.15, /* j */
-    0.8,  /* k */ 4.0,  /* l */ 2.4,  /* m */ 6.7,  /* n */ 7.5,  /* o */
-    1.9,  /* p */ 0.10, /* q */ 6.0,  /* r */ 6.3,  /* s */ 9.1,  /* t */
-    2.8,  /* u */ 1.0,  /* v */ 2.4,  /* w */ 0.15, /* x */ 2.0,  /* y */
-    0.07  /* z */
+    8.2, 1.5, 2.8, 4.3, 12.7,
+    2.2, 2.0, 6.1, 7.0, 0.15,
+    0.8, 4.0, 2.4, 6.7, 7.5,
+    1.9, 0.10, 6.0, 6.3, 9.1,
+    2.8, 1.0, 2.4, 0.15, 2.0,
+    0.07
 };
 
-/* Count letters case-insensitively; return the total number of letters. */
 static int count_letters(const char *text, int counts[ALPHABET])
 {
     int total = 0;
@@ -53,11 +32,6 @@ static int count_letters(const char *text, int counts[ALPHABET])
     return total;
 }
 
-/*
- * Chi-squared between the text decrypted with `key` and English.
- * A ciphertext letter with index i decrypts to plaintext index (i - key),
- * so the plaintext letter p was observed counts[(p + key) % 26] times.
- */
 static double chi_squared(const int counts[ALPHABET], int total, int key)
 {
     double chi = 0.0;
@@ -72,7 +46,6 @@ static double chi_squared(const int counts[ALPHABET], int total, int key)
     return chi;
 }
 
-/* Try all 26 keys and return the one with the smallest chi-squared. */
 static int find_key(const int counts[ALPHABET], int total)
 {
     int best_key = 0;
@@ -89,7 +62,6 @@ static int find_key(const int counts[ALPHABET], int total)
     return best_key;
 }
 
-/* Shift every letter back by key in place; keep case and non-letters. */
 static void decrypt(char *text, int key)
 {
     size_t i;

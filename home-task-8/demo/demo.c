@@ -6,7 +6,6 @@
 
 int main(void)
 {
-    /* ---- Task 1: the scenario from the assignment ---- */
     Vector *vector = create_vector(5);
     if (!vector) {
         fprintf(stderr, "Failed to create vector.\n");
@@ -32,7 +31,6 @@ int main(void)
     printf("Vector elements after clear: ");
     vector->print(vector);
 
-    /* ---- Additional task ---- */
     int values[] = {42, -7, 15, 0, 15, 8};
     for (size_t i = 0; i < sizeof values / sizeof values[0]; i++) {
         vector->push_back(vector, values[i]);
@@ -68,7 +66,6 @@ int main(void)
         copy->destroy(copy);
     }
 
-    /* ---- Task 2: file round trip ---- */
     printf("\nSaving to " DEMO_FILE ": size %d, capacity %d\n",
            vector->get_size(vector), vector->get_capacity(vector));
     if (dump_vector_to_file(vector, DEMO_FILE) != 0) {

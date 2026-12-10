@@ -28,8 +28,6 @@ $(BUILD)/tests.o: tests/tests.cpp include/vector.h | $(BUILD)
 $(DEMO): $(BUILD)/demo.o $(BUILD)/vector.o
 	$(CC) $(CFLAGS) $^ -o $@
 
-# tests.cpp has its own main() (prints "All tests passed successfully."),
-# so gtest_main is not linked.
 $(TEST): $(BUILD)/tests.o $(BUILD)/vector.o
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(TESTLIBS)
 

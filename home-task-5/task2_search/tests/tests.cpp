@@ -9,21 +9,17 @@
 
 #include "search.h"
 
-// Sorts a copy with bubble_sort() and returns it.
 static std::vector<int> sorted_by_bubble(std::vector<int> values)
 {
     bubble_sort(values.data(), values.size());
     return values;
 }
 
-// The same array sorted by std::sort, the reference result.
 static std::vector<int> sorted_by_std(std::vector<int> values)
 {
     std::sort(values.begin(), values.end());
     return values;
 }
-
-// ---------------- bubble_sort ----------------
 
 TEST(BubbleSort, RandomArray)
 {
@@ -87,8 +83,6 @@ TEST(BubbleSort, EmptyArrayIsSafe)
     SUCCEED();
 }
 
-// ---------------- binary_search_loop ----------------
-
 class BinarySearchTest : public ::testing::Test {
 protected:
     std::vector<int> a{-20, -5, 0, 3, 8, 13, 21, 34, 55, 89};
@@ -141,7 +135,6 @@ TEST_F(BinarySearchTest, ValueLargerThanMax)
     EXPECT_EQ(find(INT_MAX), NOT_FOUND);
 }
 
-// With duplicates any index of an equal element is correct.
 TEST(BinarySearch, ArrayWithDuplicates)
 {
     std::vector<int> a{1, 2, 2, 2, 2, 5, 7, 7, 9, 9};
@@ -176,7 +169,6 @@ TEST(BinarySearch, EmptyArray)
     EXPECT_EQ(binary_search_loop(nullptr, 0, 1), NOT_FOUND);
 }
 
-// Sort + search together, the way main() uses them.
 TEST(BinarySearch, FindsEveryValueAfterBubbleSort)
 {
     srand(7);
@@ -191,8 +183,6 @@ TEST(BinarySearch, FindsEveryValueAfterBubbleSort)
     }
 }
 
-// ---------------- fill_random / print_array ----------------
-
 TEST(FillRandom, ValuesAreInRange)
 {
     srand(1);
@@ -202,7 +192,6 @@ TEST(FillRandom, ValuesAreInRange)
         ASSERT_GE(v, -5);
         ASSERT_LE(v, 5);
     }
-    // 1000 draws from 11 values: both ends should show up.
     EXPECT_NE(std::find(values.begin(), values.end(), -5), values.end());
     EXPECT_NE(std::find(values.begin(), values.end(), 5), values.end());
 }
@@ -222,7 +211,6 @@ TEST(PrintArray, EmptyArrayPrintsNewline)
     EXPECT_EQ(::testing::internal::GetCapturedStdout(), "\n");
 }
 
-// The assignment's sample output prints this line after the run.
 int main(int argc, char **argv)
 {
     ::testing::InitGoogleTest(&argc, argv);

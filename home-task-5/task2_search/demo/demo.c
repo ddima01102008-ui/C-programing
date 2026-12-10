@@ -1,6 +1,4 @@
 /*
- * Home task #5, Task 2: bubble sort + iterative binary search.
- *
  * Time complexity (n = number of elements, here ARRAY_SIZE = 10):
  *   bubble_sort()        O(n^2) worst and average case: up to n-1 passes,
  *                        each comparing up to n-1 pairs.
@@ -10,11 +8,6 @@
  *   Finding a value      O(n^2) + O(log n) = O(n^2): the sort dominates.
  *
  * Extra space: O(1). Both functions work in place with a few variables.
- *
- * For a single search, sorting first is not worth it: a linear search scans
- * the unsorted array once in O(n), cheaper than O(n^2) sort + O(log n) search.
- * Sort + binary search pays off only when the same array is searched many
- * times (and with an O(n log n) sort instead of bubble sort).
  */
 #include <errno.h>
 #include <limits.h>
@@ -29,11 +22,9 @@
 #define RANDOM_MIN 0
 #define RANDOM_MAX 99
 
-/* Longest token accepted as a number; INT_MIN has 11 characters. */
 #define TOKEN_LEN 31
-#define TOKEN_FORMAT "%31s" /* must match TOKEN_LEN */
+#define TOKEN_FORMAT "%31s"
 
-/* Skips the rest of the current input line. */
 static void discard_line(void)
 {
     int c;
@@ -41,8 +32,6 @@ static void discard_line(void)
     }
 }
 
-/* Converts the whole token to an int. False for non-numbers ("abc"),
-   partly numeric tokens ("12x", "1.5") and values outside int. */
 static bool parse_int(const char *token, int *out)
 {
     char *end;
@@ -56,7 +45,6 @@ static bool parse_int(const char *token, int *out)
     return true;
 }
 
-/* Asks until the user enters a valid integer. False on end of input. */
 static bool read_int(const char *prompt, int *out)
 {
     char token[TOKEN_LEN + 1];
@@ -65,10 +53,10 @@ static bool read_int(const char *prompt, int *out)
         printf("%s", prompt);
         fflush(stdout);
         if (scanf(TOKEN_FORMAT, token) != 1) {
-            return false; /* EOF or read error */
+            return false;
         }
         bool ok = parse_int(token, out);
-        discard_line(); /* drop anything typed after the first word */
+        discard_line();
         if (ok) {
             return true;
         }

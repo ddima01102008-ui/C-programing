@@ -28,8 +28,6 @@ $(BUILD)/tests.o: tests/tests.cpp include/matrix.h | $(BUILD)
 $(DEMO): $(BUILD)/demo.o $(BUILD)/matrix.o
 	$(CC) $(CFLAGS) $^ -o $@
 
-# tests.cpp has its own main() (prints "All tests passed successfully."),
-# so gtest_main is not linked.
 $(TEST): $(BUILD)/tests.o $(BUILD)/matrix.o
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(TESTLIBS)
 

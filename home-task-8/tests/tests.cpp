@@ -9,13 +9,11 @@
 
 #include "vector.h"
 
-// Reads the elements of a Vector into a std::vector for easy comparison.
 static std::vector<int> items(const Vector *v)
 {
     return std::vector<int>(v->data, v->data + v->size);
 }
 
-// Every test gets `v`; TearDown always destroys it, even after a failed ASSERT.
 class VectorTest : public ::testing::Test {
 protected:
     Vector *v = nullptr;
@@ -34,8 +32,6 @@ protected:
         }
     }
 };
-
-// ---------------- create_vector ----------------
 
 TEST_F(VectorTest, CreateAllocatesDoubleCapacity)
 {
@@ -80,14 +76,12 @@ TEST(CreateVector, NegativeOrTooLargeReturnsNull)
 {
     EXPECT_EQ(create_vector(-1), nullptr);
     EXPECT_EQ(create_vector(INT_MIN), nullptr);
-    EXPECT_EQ(create_vector(INT_MAX), nullptr); // 2 * n would overflow int
+    EXPECT_EQ(create_vector(INT_MAX), nullptr);
 }
-
-// ---------------- push_back ----------------
 
 TEST_F(VectorTest, PushReallocatesOnlyWhenFull)
 {
-    v = create_vector(2); // capacity 4
+    v = create_vector(2);
     ASSERT_NE(v, nullptr);
     fill({1, 2, 3, 4});
     EXPECT_EQ(v->capacity, 4);
@@ -98,7 +92,7 @@ TEST_F(VectorTest, PushReallocatesOnlyWhenFull)
 
 TEST_F(VectorTest, PushDoublesCapacityRepeatedly)
 {
-    v = create_vector(1); // capacity 2
+    v = create_vector(1);
     ASSERT_NE(v, nullptr);
     std::vector<int> expected;
     for (int i = 0; i < 100; i++) {
@@ -106,7 +100,7 @@ TEST_F(VectorTest, PushDoublesCapacityRepeatedly)
         expected.push_back(i * 3);
     }
     EXPECT_EQ(v->size, 100);
-    EXPECT_EQ(v->capacity, 128); // 2 -> 4 -> ... -> 128
+    EXPECT_EQ(v->capacity, 128);
     EXPECT_EQ(items(v), expected);
 }
 
@@ -118,8 +112,6 @@ TEST_F(VectorTest, AssignmentExampleCapacity8)
     EXPECT_EQ(v->get_size(v), 5);
     EXPECT_EQ(v->get_capacity(v), 8);
 }
-
-// ---------------- pop_back ----------------
 
 TEST_F(VectorTest, PopRemovesLastElement)
 {
@@ -142,10 +134,10 @@ TEST_F(VectorTest, PopOnEmptyIsNoOp)
 
 TEST_F(VectorTest, PopShrinksCapacity20To10AtQuarter)
 {
-    v = create_vector(10); // capacity 20
+    v = create_vector(10);
     ASSERT_NE(v, nullptr);
     fill({0, 1, 2, 3, 4, 5});
-    v->pop_back(v); // size 5 == 20 / 4
+    v->pop_back(v);
     EXPECT_EQ(v->size, 5);
     EXPECT_EQ(v->capacity, 10);
     EXPECT_EQ(items(v), (std::vector<int>{0, 1, 2, 3, 4}));
@@ -153,16 +145,16 @@ TEST_F(VectorTest, PopShrinksCapacity20To10AtQuarter)
 
 TEST_F(VectorTest, PopDoesNotShrinkAboveQuarter)
 {
-    v = create_vector(10); // capacity 20
+    v = create_vector(10);
     ASSERT_NE(v, nullptr);
     fill({0, 1, 2, 3, 4, 5, 6});
-    v->pop_back(v); // size 6 > 5
+    v->pop_back(v);
     EXPECT_EQ(v->capacity, 20);
 }
 
 TEST_F(VectorTest, PopNeverShrinksBelowOne)
 {
-    v = create_vector(1); // capacity 2
+    v = create_vector(1);
     ASSERT_NE(v, nullptr);
     v->push_back(v, 1);
     v->pop_back(v);
@@ -176,18 +168,16 @@ TEST_F(VectorTest, PopNeverShrinksBelowOne)
 
 TEST_F(VectorTest, PushPopAtBoundaryDoesNotThrash)
 {
-    v = create_vector(2); // capacity 4
+    v = create_vector(2);
     ASSERT_NE(v, nullptr);
     fill({1, 2, 3, 4});
     for (int i = 0; i < 10; i++) {
-        v->push_back(v, 5); // grows to 8 once
+        v->push_back(v, 5);
         EXPECT_EQ(v->capacity, 8);
-        v->pop_back(v); // size 4 > 8 / 4: no shrink
+        v->pop_back(v);
         EXPECT_EQ(v->capacity, 8);
     }
 }
-
-// ---------------- get_size / get_capacity ----------------
 
 TEST_F(VectorTest, GettersTrackSizeAndCapacity)
 {
@@ -201,8 +191,6 @@ TEST_F(VectorTest, GettersTrackSizeAndCapacity)
     EXPECT_EQ(v->get_size(nullptr), 0);
     EXPECT_EQ(v->get_capacity(nullptr), 0);
 }
-
-// ---------------- clear ----------------
 
 TEST_F(VectorTest, ClearFreesElementsKeepsCapacity)
 {
@@ -243,8 +231,6 @@ TEST_F(VectorTest, ClearTwiceAndOperationsOnClearedVector)
     EXPECT_EQ(items(v), (std::vector<int>{9}));
 }
 
-// ---------------- print ----------------
-
 static std::string printed(const Vector *v)
 {
     ::testing::internal::CaptureStdout();
@@ -274,24 +260,20 @@ TEST_F(VectorTest, PrintEmptySingleAndNegative)
     EXPECT_EQ(printed(v), "\n");
 }
 
-// ---------------- destroy ----------------
-
 TEST(Destroy, FreesVectorAndAcceptsNull)
 {
     Vector *v = create_vector(3);
     ASSERT_NE(v, nullptr);
     v->push_back(v, 1);
     void (*destroy)(Vector *) = v->destroy;
-    destroy(nullptr); // no crash
-    destroy(v);       // valgrind checks that nothing leaks
+    destroy(nullptr);
+    destroy(v);
 
     Vector *cleared = create_vector(3);
     ASSERT_NE(cleared, nullptr);
     cleared->clear(cleared);
-    cleared->destroy(cleared); // data == NULL is fine
+    cleared->destroy(cleared);
 }
-
-// ---------------- copy ----------------
 
 TEST_F(VectorTest, CopyIsDeepAndIndependent)
 {
@@ -335,8 +317,6 @@ TEST_F(VectorTest, CopyOfEmptyAndClearedVector)
     EXPECT_EQ(v->copy(nullptr), nullptr);
 }
 
-// ---------------- find_index ----------------
-
 TEST_F(VectorTest, FindIndexReturnsFirstOccurrenceOrMinusOne)
 {
     v = create_vector(4);
@@ -349,22 +329,20 @@ TEST_F(VectorTest, FindIndexReturnsFirstOccurrenceOrMinusOne)
     EXPECT_EQ(v->find_index(v, 42), -1);
 }
 
-// ---------------- insert ----------------
-
 TEST_F(VectorTest, InsertAtBeginningMiddleEnd)
 {
     v = create_vector(5);
     ASSERT_NE(v, nullptr);
     fill({2, 4});
-    v->insert(v, 0, 1); // beginning
-    v->insert(v, 2, 3); // middle
-    v->insert(v, 4, 5); // end: pos == size appends
+    v->insert(v, 0, 1);
+    v->insert(v, 2, 3);
+    v->insert(v, 4, 5);
     EXPECT_EQ(items(v), (std::vector<int>{1, 2, 3, 4, 5}));
 }
 
 TEST_F(VectorTest, InsertIntoEmptyAndGrowsWhenFull)
 {
-    v = create_vector(1); // capacity 2
+    v = create_vector(1);
     ASSERT_NE(v, nullptr);
     v->insert(v, 0, 2);
     v->insert(v, 0, 1);
@@ -379,24 +357,22 @@ TEST_F(VectorTest, InsertInvalidPositionIgnored)
     v = create_vector(2);
     ASSERT_NE(v, nullptr);
     fill({1, 2});
-    v->insert(v, 3, 9);          // size + 1
-    v->insert(v, (size_t)-1, 9); // huge
+    v->insert(v, 3, 9);
+    v->insert(v, (size_t)-1, 9);
     EXPECT_EQ(items(v), (std::vector<int>{1, 2}));
     EXPECT_EQ(v->capacity, 4);
 }
-
-// ---------------- remove_item ----------------
 
 TEST_F(VectorTest, RemoveAtBeginningMiddleEnd)
 {
     v = create_vector(5);
     ASSERT_NE(v, nullptr);
     fill({1, 2, 3, 4, 5});
-    v->remove_item(v, 0); // beginning
+    v->remove_item(v, 0);
     EXPECT_EQ(items(v), (std::vector<int>{2, 3, 4, 5}));
-    v->remove_item(v, 1); // middle
+    v->remove_item(v, 1);
     EXPECT_EQ(items(v), (std::vector<int>{2, 4, 5}));
-    v->remove_item(v, 2); // end
+    v->remove_item(v, 2);
     EXPECT_EQ(items(v), (std::vector<int>{2, 4}));
 }
 
@@ -404,24 +380,22 @@ TEST_F(VectorTest, RemoveInvalidPositionIgnored)
 {
     v = create_vector(2);
     ASSERT_NE(v, nullptr);
-    v->remove_item(v, 0); // empty vector
+    v->remove_item(v, 0);
     fill({1, 2});
-    v->remove_item(v, 2); // pos == size
+    v->remove_item(v, 2);
     v->remove_item(v, (size_t)-1);
     EXPECT_EQ(items(v), (std::vector<int>{1, 2}));
 }
 
 TEST_F(VectorTest, RemoveShrinksLikePopBack)
 {
-    v = create_vector(10); // capacity 20
+    v = create_vector(10);
     ASSERT_NE(v, nullptr);
     fill({0, 1, 2, 3, 4, 5});
-    v->remove_item(v, 0); // size 5 == 20 / 4
+    v->remove_item(v, 0);
     EXPECT_EQ(v->capacity, 10);
     EXPECT_EQ(items(v), (std::vector<int>{1, 2, 3, 4, 5}));
 }
-
-// ---------------- sort ----------------
 
 TEST_F(VectorTest, SortWithNegativesDuplicatesAndExtremes)
 {
@@ -446,8 +420,6 @@ TEST_F(VectorTest, SortEmptySingleAndSorted)
     EXPECT_EQ(items(v), (std::vector<int>{4, 5, 6}));
 }
 
-// ---------------- subvector ----------------
-
 TEST_F(VectorTest, SubvectorHalfOpenRange)
 {
     v = create_vector(5);
@@ -456,7 +428,7 @@ TEST_F(VectorTest, SubvectorHalfOpenRange)
     Vector *s = v->subvector(v, 1, 4);
     ASSERT_NE(s, nullptr);
     EXPECT_EQ(items(s), (std::vector<int>{20, 30, 40}));
-    s->data[0] = 0; // independent of the source
+    s->data[0] = 0;
     EXPECT_EQ(v->data[1], 20);
     s->destroy(s);
 
@@ -474,7 +446,7 @@ TEST_F(VectorTest, SubvectorEmptyRange)
     Vector *s = v->subvector(v, 1, 1);
     ASSERT_NE(s, nullptr);
     EXPECT_EQ(s->size, 0);
-    s->push_back(s, 3); // usable
+    s->push_back(s, 3);
     EXPECT_EQ(items(s), (std::vector<int>{3}));
     s->destroy(s);
 }
@@ -484,13 +456,11 @@ TEST_F(VectorTest, SubvectorInvalidRangeReturnsNull)
     v = create_vector(3);
     ASSERT_NE(v, nullptr);
     fill({1, 2, 3});
-    EXPECT_EQ(v->subvector(v, 2, 1), nullptr); // start > end
-    EXPECT_EQ(v->subvector(v, 0, 4), nullptr); // end > size
+    EXPECT_EQ(v->subvector(v, 2, 1), nullptr);
+    EXPECT_EQ(v->subvector(v, 0, 4), nullptr);
     EXPECT_EQ(v->subvector(v, 4, 4), nullptr);
     EXPECT_EQ(v->subvector(nullptr, 0, 0), nullptr);
 }
-
-// ---------------- Task 2: files ----------------
 
 class FileTest : public VectorTest {
 protected:
@@ -525,7 +495,7 @@ protected:
 
 TEST_F(FileTest, RoundTripRestoresElementsAndCapacity)
 {
-    v = create_vector(10); // capacity 20, not 2 * size
+    v = create_vector(10);
     ASSERT_NE(v, nullptr);
     fill({INT_MAX, -5, 0, INT_MIN, 42});
     ASSERT_EQ(dump_vector_to_file(v, path.c_str()), 0);
@@ -535,7 +505,7 @@ TEST_F(FileTest, RoundTripRestoresElementsAndCapacity)
     EXPECT_EQ(loaded->size, 5);
     EXPECT_EQ(loaded->capacity, 20);
     EXPECT_EQ(items(loaded), items(v));
-    loaded->push_back(loaded, 1); // methods are bound
+    loaded->push_back(loaded, 1);
     EXPECT_EQ(loaded->get_size(loaded), 6);
     loaded->destroy(loaded);
 }
@@ -554,7 +524,7 @@ TEST_F(FileTest, RoundTripEmptyAndClearedVector)
     v = create_vector(3);
     ASSERT_NE(v, nullptr);
     fill({1, 2});
-    v->clear(v); // data == NULL, capacity 6
+    v->clear(v);
     ASSERT_EQ(dump_vector_to_file(v, path.c_str()), 0);
     EXPECT_EQ(read(), "VECTOR\ncapacity 6\nsize 0\n\n");
 
@@ -581,13 +551,11 @@ TEST(FileLoad, MissingFileOrNullNameReturnsNull)
     EXPECT_EQ(create_vector_from_file("/nonexistent_dir/no_such_file.txt"), nullptr);
 }
 
-// Each malformed file must give NULL (valgrind proves nothing leaks on these paths).
 struct BadFile {
     const char *name;
     const char *content;
 };
 
-// Readable failure messages instead of "16-byte object <...>".
 static void PrintTo(const BadFile &bad, std::ostream *os)
 {
     *os << bad.name;
@@ -655,7 +623,7 @@ TEST_F(FileTest, DumpFailsOnUnopenablePath)
     ASSERT_NE(v, nullptr);
     v->push_back(v, 1);
     EXPECT_EQ(dump_vector_to_file(v, "/nonexistent_dir/out.txt"), -1);
-    EXPECT_EQ(dump_vector_to_file(v, ::testing::TempDir().c_str()), -1); // a directory
+    EXPECT_EQ(dump_vector_to_file(v, ::testing::TempDir().c_str()), -1);
 }
 
 TEST_F(FileTest, DumpFailsWhenWriteFails)
@@ -663,7 +631,6 @@ TEST_F(FileTest, DumpFailsWhenWriteFails)
     v = create_vector(1);
     ASSERT_NE(v, nullptr);
     v->push_back(v, 1);
-    // /dev/full accepts open() but every write fails with ENOSPC.
     std::ifstream probe("/dev/full");
     if (!probe.good()) {
         GTEST_SKIP() << "/dev/full is not available";
@@ -671,7 +638,6 @@ TEST_F(FileTest, DumpFailsWhenWriteFails)
     EXPECT_EQ(dump_vector_to_file(v, "/dev/full"), -1);
 }
 
-// The assignment's sample output prints this line after the run.
 int main(int argc, char **argv)
 {
     ::testing::InitGoogleTest(&argc, argv);

@@ -28,8 +28,6 @@ $(BUILD)/tests.o: tests/tests.cpp include/search.h | $(BUILD)
 $(DEMO): $(BUILD)/demo.o $(BUILD)/search.o
 	$(CC) $(CFLAGS) $^ -o $@
 
-# tests.cpp has its own main() (prints "All tests passed successfully."),
-# so gtest_main is not linked.
 $(TEST): $(BUILD)/tests.o $(BUILD)/search.o
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(TESTLIBS)
 

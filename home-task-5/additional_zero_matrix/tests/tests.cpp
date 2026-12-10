@@ -8,8 +8,6 @@
 
 #include "matrix.h"
 
-// Every test gets a matrix with no zeros: cell (i, j) holds i * COLS + j + 1,
-// so each value is unique and a wrong cell is easy to spot.
 class ZeroRowsColsTest : public ::testing::Test {
 protected:
     int m[ROWS][COLS];
@@ -24,7 +22,6 @@ protected:
         }
     }
 
-    // Puts zeros at the given cells and remembers the matrix before the call.
     void put_zeros(std::initializer_list<std::pair<int, int>> cells)
     {
         for (const auto &cell : cells) {
@@ -37,8 +34,6 @@ protected:
         }
     }
 
-    // Checks that exactly the given rows and columns are zero and every
-    // other cell keeps its original value.
     void expect_zeroed(const std::set<int> &rows, const std::set<int> &cols)
     {
         for (int i = 0; i < ROWS; i++) {
@@ -62,8 +57,6 @@ protected:
     }
 };
 
-// ---------------- zero_rows_cols ----------------
-
 TEST_F(ZeroRowsColsTest, NoZerosLeavesMatrixUnchanged)
 {
     put_zeros({});
@@ -79,7 +72,6 @@ TEST_F(ZeroRowsColsTest, OneZeroClearsItsRowAndColumn)
     expect_zeroed({4}, {6});
 }
 
-// One zero must give exactly one row + one column of zeros, not a cascade.
 TEST_F(ZeroRowsColsTest, NewZerosDoNotCascade)
 {
     put_zeros({{4, 6}});
@@ -122,8 +114,6 @@ TEST_F(ZeroRowsColsTest, ZerosInDifferentRowsAndColumns)
     expect_zeroed({1, 8}, {7, 3});
 }
 
-// ---------------- init_matrix / print_matrix ----------------
-
 TEST(InitMatrix, ValuesAreInRange)
 {
     int m[ROWS][COLS];
@@ -163,7 +153,6 @@ TEST(PrintMatrix, PrintsAlignedRows)
     EXPECT_EQ(out.substr(0, 2 * CELL_WIDTH), "   0 100");
 }
 
-// The assignment's sample output prints this line after the run.
 int main(int argc, char **argv)
 {
     ::testing::InitGoogleTest(&argc, argv);

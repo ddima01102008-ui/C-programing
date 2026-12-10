@@ -7,11 +7,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* ---------- memory helpers ---------- */
-
-/* Resizes the element buffer to exactly new_cap elements (at least 1).
-   realloc(NULL, n) works like malloc, so this also re-allocates after clear().
-   On failure the old buffer and capacity stay untouched: no data is lost. */
 static int set_capacity(Vector *v, int new_cap)
 {
     if (new_cap < 1) {
@@ -29,8 +24,6 @@ static int set_capacity(Vector *v, int new_cap)
     return 0;
 }
 
-/* Makes room for one more element: re-allocates the buffer after clear()
-   and doubles the capacity when size == capacity. Returns 0 or -1. */
 static int ensure_room(Vector *v)
 {
     if (v->data == NULL && set_capacity(v, v->capacity) != 0) {
@@ -40,23 +33,18 @@ static int ensure_room(Vector *v)
         return 0;
     }
     if (v->capacity == INT_MAX) {
-        return -1; /* size cannot grow past INT_MAX */
+        return -1;
     }
     int new_cap = v->capacity > INT_MAX / 2 ? INT_MAX : v->capacity * 2;
     return set_capacity(v, new_cap);
 }
 
-/* Halves the capacity when only a quarter (or less) of it is used.
-   The assignment's example (capacity 20, size 5 -> 10) needs "<=".
-   A failed shrink keeps the bigger buffer, which is still valid. */
 static void shrink_if_sparse(Vector *v)
 {
     if (v->capacity > 1 && v->size <= v->capacity / 4) {
         (void)set_capacity(v, v->capacity / 2);
     }
 }
-
-/* ---------- Task 1 methods ---------- */
 
 /*
  * Time complexity (n = number of elements):
@@ -73,9 +61,6 @@ static void shrink_if_sparse(Vector *v)
  *   full it shrinks to half and realloc may copy the remaining n elements:
  *   O(n). After a shrink the vector is half full, so at least n more
  *   operations are needed before the next resize.
- *
- * Shrinking at 1/4 and not at 1/2 avoids thrashing: with 1/2, alternating
- * push and pop at the boundary would resize (O(n)) on every call.
  */
 
 static void vec_push_back(Vector *v, int value)
@@ -111,7 +96,7 @@ static void vec_clear(Vector *v)
         return;
     }
     free(v->data);
-    v->data = NULL; /* capacity is kept; memory comes back on the next push */
+    v->data = NULL;
     v->size = 0;
 }
 
@@ -133,8 +118,6 @@ static void vec_destroy(Vector *v)
     free(v->data);
     free(v);
 }
-
-/* ---------- additional methods ---------- */
 
 static Vector *alloc_vector(int capacity);
 
@@ -187,7 +170,6 @@ static void vec_remove_item(Vector *v, size_t pos)
     shrink_if_sparse(v);
 }
 
-/* (a > b) - (a < b) never overflows, unlike a - b (INT_MIN - 1). */
 static int compare_ints(const void *a, const void *b)
 {
     int x = *(const int *)a;
@@ -203,7 +185,6 @@ static void vec_sort(Vector *v)
     qsort(v->data, (size_t)v->size, sizeof(int), compare_ints);
 }
 
-/* The result is built like create_vector(end - start): capacity = 2 * count. */
 static Vector *vec_subvector(Vector *v, size_t start, size_t end)
 {
     if (v == NULL || start > end || end > (size_t)v->size) {
@@ -220,8 +201,6 @@ static Vector *vec_subvector(Vector *v, size_t start, size_t end)
     s->size = (int)count;
     return s;
 }
-
-/* ---------- construction ---------- */
 
 static void bind_methods(Vector *v)
 {
@@ -240,8 +219,6 @@ static void bind_methods(Vector *v)
     v->subvector = vec_subvector;
 }
 
-/* Empty vector with exactly `capacity` elements allocated (at least 1).
-   create_vector() doubles the request; the file loader needs the exact value. */
 static Vector *alloc_vector(int capacity)
 {
     Vector *v = malloc(sizeof *v);
@@ -267,12 +244,8 @@ Vector *create_vector(int n)
     return alloc_vector(n == 0 ? 1 : n * 2);
 }
 
-/* ---------- Task 2: file I/O ---------- */
+#define TOKEN_MAX 32
 
-#define TOKEN_MAX 32 /* longest valid token is "-2147483648" (11 chars) */
-
-/* Reads the next whitespace-separated token.
-   Returns 1 for a token, 0 at end of file, -1 on read error or a token too long. */
 static int next_token(FILE *f, char *buf)
 {
     int c;
@@ -294,7 +267,6 @@ static int next_token(FILE *f, char *buf)
     return ferror(f) ? -1 : 1;
 }
 
-/* Parses a whole token as an int in [min, max]. Returns 0 or -1. */
 static int parse_int(const char *s, long min, long max, int *out)
 {
     char *end;
@@ -307,7 +279,6 @@ static int parse_int(const char *s, long min, long max, int *out)
     return 0;
 }
 
-/* Reads "<key> <int>" and checks the int against [min, max]. */
 static int read_field(FILE *f, const char *key, long min, long max, int *out)
 {
     char tok[TOKEN_MAX];
@@ -351,7 +322,7 @@ Vector *create_vector_from_file(const char *filename)
             goto fail;
         }
     }
-    if (next_token(f, tok) != 0) { /* trailing garbage or a read error */
+    if (next_token(f, tok) != 0) {
         goto fail;
     }
     v->size = size;
@@ -379,7 +350,7 @@ int dump_vector_to_file(const Vector *vector, const char *filename)
         ok = fprintf(f, i == 0 ? "%d" : " %d", vector->data[i]) >= 0;
     }
     ok = ok && fputc('\n', f) != EOF && !ferror(f);
-    if (fclose(f) != 0) { /* buffered data is written here: /dev/full fails here */
+    if (fclose(f) != 0) {
         ok = 0;
     }
     return ok ? 0 : -1;
